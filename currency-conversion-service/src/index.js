@@ -31,9 +31,9 @@ app.use(errorHandler);
 // Inicia o servidor
 const port = config.port;
 app.listen(port, () => {
-  console.log(`🚀 Currency Conversion Service rodando na porta ${port}`);
-  console.log(`📖 Health check: http://localhost:${port}/health`);
-  console.log(`💰 Exemplo de conversão: http://localhost:${port}/convert?from=USD&to=BRL&amount=100`);
+  console.log(`Currency Conversion Service rodando na porta ${port}`);
+  console.log(`Health check: http://localhost:${port}/health`);
+  console.log(`Exemplo de conversão: http://localhost:${port}/convert?from=USD&to=BRL&amount=100`);
 });
 
 module.exports = app;

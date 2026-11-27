@@ -16,17 +16,17 @@ class ExchangeRateService {
     from = (from || '').toUpperCase();
     to = (to || '').toUpperCase();
 
-    // Se as moedas são iguais, taxa é 1 (sem necessidade de consulta externa)
+    // Se as moedas são iguais, taxa é 1
     if (from === to) {
       return { rate: 1, source: 'identity' };
     }
 
-    // 1. Tenta API externa com retry
+    //Tenta API externa com retry
     try {
       const rate = await this._fetchWithRetry(from, to);
       return { rate, source: 'external-api' };
     } catch (err) {
-      // 2. Fallback para taxas estáticas em cache
+      // Fallback para taxas estáticas em cache
       const fallbackRate = this._getFallbackRate(from, to);
       if (fallbackRate !== null) {
         return { rate: fallbackRate, source: 'fallback-cache' };

@@ -19,7 +19,7 @@ describe('API de Conversão de Moeda (integração)', () => {
   });
 
   test('GET /convert deve converter USD para BRL usando fallback (sem API externa)', async () => {
-    // Como não há rede confiável nos testes, a API externa falhará e o fallback será usado.
+    // Como não tem rede confiável nos testes, a API externa falhará e o fallback será usado.
     const res = await request(app)
       .get('/convert?from=USD&to=BRL&amount=100');
 

@@ -1,6 +1,6 @@
 const dotenv = require('dotenv');
 
-// Carrega variáveis de ambiente do arquivo .env (se existir)
+// Carrega variáveis de ambiente do arquivo .env
 dotenv.config();
 
 module.exports = {

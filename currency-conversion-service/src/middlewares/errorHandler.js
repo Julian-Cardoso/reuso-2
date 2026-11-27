@@ -1,12 +1,11 @@
-/**
+/** 
  * Middleware centralizado de tratamento de erros.
- *
  * Padroniza o formato de resposta de erro para a API REST.
  */
 function errorHandler(err, _req, res, _next) {
   console.error('[ERROR]', new Date().toISOString(), err.message);
 
-  // Erros de validação / negócio (400)
+  //Erros de validação / negócio (400)
   if (
     err.message.includes('obrigatórias') ||
     err.message.includes('inválido')

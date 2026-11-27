@@ -6,7 +6,7 @@ const config = require('../config/env');
 const router = express.Router();
 
 // Instancia os serviços (poderia ser feito com um container de DI, mas
-// para este microserviço a instância direta é suficiente e clara).
+// para este microserviço a instância direta é suficiente).
 const exchangeRateService = new ExchangeRateService({
   apiUrl: config.exchangeApiUrl,
   fallbackRates: config.fallbackRates,
@@ -44,7 +44,7 @@ router.get('/convert', async (req, res, next) => {
 
 /**
  * GET /rates
- * Retorna as taxas de fallback disponíveis (cache estático) e a moeda base.
+ * Retorna as taxas de fallback disponíveis e a moeda base.
  */
 router.get('/rates', (_req, res) => {
   return res.status(200).json({

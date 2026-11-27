@@ -6,7 +6,7 @@ O serviço expõe uma API REST documentada, permite converter valores entre moed
 
 ---
 
-## 📋 Sumário
+## Sumário
 
 - [Funcionalidades](#funcionalidades)
 - [Padrão de Resiliência Aplicado](#padrão-de-resiliência-aplicado)
@@ -24,7 +24,7 @@ O serviço expõe uma API REST documentada, permite converter valores entre moed
 
 ---
 
-## ✨ Funcionalidades
+## Funcionalidades
 
 | Endpoint | Método | Descrição |
 |----------|--------|-----------|
@@ -35,7 +35,7 @@ O serviço expõe uma API REST documentada, permite converter valores entre moed
 
 ---
 
-## 🛡️ Padrão de Resiliência Aplicado
+## Padrão de Resiliência Aplicado
 
 O serviço implementa **Retry com Backoff Exponencial** combinado com **Fallback**:
 
@@ -48,7 +48,7 @@ Isso garante **alta disponibilidade** e **reuso seguro** em outros sistemas, mes
 
 ---
 
-## 🧰 Stack Tecnológica
+## Stack Tecnológica
 
 | Camada | Tecnologia |
 |--------|------------|
@@ -61,7 +61,7 @@ Isso garante **alta disponibilidade** e **reuso seguro** em outros sistemas, mes
 
 ---
 
-## 📁 Estrutura do Projeto
+## Estrutura do Projeto
 
 ```
 currency-conversion-service/
@@ -88,14 +88,14 @@ currency-conversion-service/
 
 ---
 
-## 🚀 Pré-requisitos
+## Pré-requisitos
 
 - [Node.js](https://nodejs.org/) v18 ou superior instalado
 - [npm](https://www.npmjs.com/) (vem com o Node.js)
 
 ---
 
-## 📦 Instalação e Execução
+## Instalação e Execução
 
 ### 1. Clone o repositório
 
@@ -218,7 +218,7 @@ Retorna o status do serviço (útil para load balancers e monitoramento).
 
 ---
 
-## 💻 Exemplos de Uso / Integração
+## Exemplos de Uso / Integração
 
 ### com cURL
 
@@ -262,9 +262,7 @@ async function converter(from, to, amount) {
 }
 ```
 
----
-
-## 🧪 Testes Automatizados
+## Testes Automatizados
 
 O projeto inclui testes unitários e de integração usando **Jest** e **Supertest**.
 
@@ -292,7 +290,7 @@ npm run test:ci
 
 ---
 
-## 🔁 Padrões de Reuso Aplicados
+## Padrões de Reuso Aplicados
 
 | Padrão | Onde é aplicado | Benefício |
 |--------|----------------|-----------|
@@ -306,7 +304,7 @@ npm run test:ci
 
 ---
 
-## 🔗 Como Reutilizar em Outro Sistema
+## Como Reutilizar em Outro Sistema
 
 Este microserviço foi projetado para ser consumido por **qualquer outro sistema** que precise de conversão de moeda, por exemplo:
 
@@ -334,28 +332,8 @@ function PriceDisplay({ usdAmount }) {
 
 O serviço pode ser implantado em qualquer ambiente que suporte Node.js (Docker, Heroku, Railway, VPS, etc.) e consumido por múltiplas aplicações, cumprindo o princípio de **reuso de software**.
 
----
 
-## 📄 Relatório Técnico
-
-O relatório técnico deste trabalho (mínimo 6 páginas) está disponível no repositório ou enviado via SIGAA, contendo:
-
-1. Introdução (abordagem escolhida: serviço reutilizável / microserviço)
-2. Descrição da solução proposta
-3. Arquitetura e tecnologias utilizadas
-4. Padrões de reuso aplicados
-5. Demonstração de reutilização (integração em outros contextos)
-6. Conclusão (lições aprendidas e benefícios alcançados)
-
----
-
-## 📄 Licença
-
-MIT
-
----
-
-**Desenvolvido por:** Julian  
-**Disciplina:** QXD0068 – Reuso de Software  
+ 
+**Desenvolvido por:** Julian e Daniel
+**Disciplina:** Reuso de Software  
 **Instituição:** Universidade Federal do Ceará – Campus Quixadá  
-**Data:** 27/11/2026
