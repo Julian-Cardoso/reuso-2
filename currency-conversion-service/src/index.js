@@ -1,4 +1,5 @@
 const express = require('express');
+const cors = require('cors');
 const conversionRoutes = require('./routes/conversion');
 const errorHandler = require('./middlewares/errorHandler');
 const config = require('./config/env');
@@ -7,6 +8,9 @@ const app = express();
 
 // Middleware de parsing JSON
 app.use(express.json());
+
+// CORS — permite que front-ends consumam a API
+app.use(cors());
 
 // Health check global (acessível também na raiz)
 app.get('/', (_req, res) => {
