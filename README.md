@@ -64,26 +64,29 @@ Isso garante **alta disponibilidade** e **reuso seguro** em outros sistemas, mes
 ## Estrutura do Projeto
 
 ```
-currency-conversion-service/
-├── src/
-│   ├── index.js                 # Entrypoint (Express)
-│   ├── config/
-│   │   └── env.js               # Variáveis de ambiente
-│   ├── routes/
-│   │   └── conversion.js        # Rotas da API REST
-│   ├── services/
-│   │   ├── exchangeRate.js      # Taxa de câmbio (Retry + Fallback)
-│   │   └── converter.js         # Lógica de conversão
-│   └── middlewares/
-│       └── errorHandler.js      # Tratamento centralizado de erros
-├── test/
-│   ├── converter.test.js        # Testes unitários do conversor
-│   ├── exchangeRate.test.js     # Testes unitários do serviço de taxa
-│   └── integration.test.js      # Testes de integração (supertest)
-├── .env.example                 # Exemplo de variáveis de ambiente
-├── .gitignore
-├── package.json
-└── README.md
+src/
+├── index.js                 # Entrypoint (Express)
+├── config/
+│   └── env.js               # Variáveis de ambiente
+├── routes/
+│   └── conversion.js        # Rotas da API REST
+├── services/
+│   ├── exchangeRate.js      # Taxa de câmbio (Retry + Fallback)
+│   └── converter.js         # Lógica de conversão
+└── middlewares/
+    └── errorHandler.js      # Tratamento centralizado de erros
+test/
+├── converter.test.js        # Testes unitários do conversor
+├── exchangeRate.test.js     # Testes unitários do serviço de taxa
+└── integration.test.js      # Testes de integração (supertest)
+frontend/
+└── index.html               # Front-end simples para testar a API
+.env.example                 # Exemplo de variáveis de ambiente
+.gitignore
+package.json
+README.md
+RELATORIO_TECNICO.md
+RELATORIO_TECNICO.pdf
 ```
 
 ---
@@ -101,7 +104,6 @@ currency-conversion-service/
 
 ```bash
 git clone https://github.com/SEU_USUARIO/currency-conversion-service.git
-cd currency-conversion-service
 ```
 
 ### 2. Instale as dependências
