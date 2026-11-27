@@ -1,0 +1,35 @@
+{
+  "name": "currency-conversion-service",
+  "version": "1.0.0",
+  "description": "Microserviço reutilizável de conversão de moeda com Node.js/Express e padrão de resiliência (Retry + Fallback)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node src/index.js",
+    "test": "jest --watchAll",
+    "test:ci": "jest --ci"
+  },
+  "keywords": [
+    "microservice",
+    "currency",
+    "conversion",
+    "express",
+    "retry",
+    "fallback",
+    "software-reuse"
+  ],
+  "author": "Julian",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "dotenv": "^16.3.0",
+    "express": "^4.18.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^6.3.0"
+  },
+  "jest": {
+    "testEnvironment": "node"
+  }
+}
