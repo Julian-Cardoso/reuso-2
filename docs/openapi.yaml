@@ -1,0 +1,128 @@
+openapi: 3.0.3
+info:
+  title: Currency Conversion Service
+  version: 1.0.0
+  description: Microserviço reutilizável de conversão de moeda, com Retry e Fallback.
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /convert:
+    get:
+      summary: Converte um valor entre duas moedas
+      parameters:
+        - name: from
+          in: query
+          required: true
+          description: Moeda de origem (3 letras, ex. USD)
+          schema:
+            type: string
+          example: USD
+        - name: to
+          in: query
+          required: true
+          description: Moeda de destino (3 letras, ex. BRL)
+          schema:
+            type: string
+          example: BRL
+        - name: amount
+          in: query
+          required: true
+          description: Valor a converter (número não negativo)
+          schema:
+            type: number
+          example: 100
+      responses:
+        '200':
+          description: Conversão realizada com sucesso
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  from: USD
+                  to: BRL
+                  amount: 100
+                  convertedAmount: 580
+                  rate: 5.8
+                  source: fallback-cache
+                  timestamp: '2026-12-01T20:00:00.000Z'
+        '400':
+          description: Parâmetro ausente ou inválido
+          content:
+            application/json:
+              example:
+                success: false
+                error:
+                  code: VALIDATION_ERROR
+                  message: Valor inválido para conversão
+        '502':
+          description: API externa indisponível e sem taxa de fallback
+          content:
+            application/json:
+              example:
+                success: false
+                error:
+                  code: EXTERNAL_SERVICE_UNAVAILABLE
+                  message: Não foi possível obter taxa de câmbio
+
+  /rates:
+    get:
+      summary: Lista as taxas de fallback e a moeda base
+      description: Retorna o cache estático usado quando a API externa está indisponível.
+      operationId: getRates
+      responses:
+        '200':
+          description: Taxas de fallback configuradas
+          content:
+            application/json:
+              example:
+                success: true
+                data:
+                  base: BRL
+                  rates: '{"USD":5.80,"EUR":6.30,"BRL":1.00,"GBP":7.40,"JPY":0.039}'
+                  note: Taxas de fallback (cache estático). Use /convert para obter taxa da API externa com fallback.
+
+  /health:
+    get:
+      tags: [Operação]
+      summary: Health check
+      description: Útil para load balancers e monitoramento.
+      operationId: health
+      responses:
+        '200':
+          description: Serviço no ar
+          content:
+            application/json:
+              example:
+                success: true
+                status: up
+                service: currency-conversion-service
+                timestamp: 01-12-2026
+
+  '/':
+    get:
+      tags: [Operação]
+      summary: Informações gerais e lista de endpoints
+      operationId: root
+      responses:
+        '200':
+          description: Informações do serviço
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                    example: currency-conversion-service
+                  version:
+                    type: string
+                    example: 1.0.0
+                  status:
+                    type: string
+                    example: up
+                  endpoints:
+                    type: object
+                    additionalProperties:
+                      type: string

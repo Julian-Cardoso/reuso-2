@@ -3,7 +3,9 @@ const cors = require('cors');
 const conversionRoutes = require('./routes/conversion');
 const errorHandler = require('./middlewares/errorHandler');
 const config = require('./config/env');
-
+const path = require('path');
+const swaggerUi = require('swagger-ui-express');
+const YAML = require('yamljs');
 const app = express();
 
 // Middleware de parsing JSON
@@ -25,6 +27,9 @@ app.get('/', (_req, res) => {
     },
   });
 });
+
+const openapiDocument = YAML.load(path.join(__dirname, '..', 'docs', 'openapi.yaml'));
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiDocument));
 
 // Rotas da API
 app.use(conversionRoutes);
