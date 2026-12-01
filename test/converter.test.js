@@ -74,4 +74,13 @@ describe('ConverterService', () => {
     await expect(converter.convert('US', 'BRL', 100)).rejects.toThrow('Código de moeda inválido');
     await expect(converter.convert('USD', 'DOLAR', 100)).rejects.toThrow('Código de moeda inválido');
   });
+
+  test('deve aceitar moedas em minúsculas', async () => {
+    mockExchangeRateService.getRate.mockResolvedValue({ rate: 5, source: 'external-api' });
+
+    const result = await converter.convert('usd', 'brl', 10);
+
+    expect(result.from).toBe('USD');
+    expect(result.to).toBe('BRL');
+  });
 });
