@@ -17,7 +17,15 @@ class ConverterService {
   async convert(from, to, amount) {
     from = (from || '').toUpperCase();
     to = (to || '').toUpperCase();
-    const numAmount = parseFloat(amount);
+    const numAmount = Number(amount);
+
+    if(!Number.isFinite(numAmount) || numAmount === "") {
+      throw new ValidationError('O valor precisa ser finito e diferente de vazio');
+    }
+
+    if(numAmount > 100000) {
+      throw new ValidationError('O valor precisa ser menor ou igual a 100000');
+    }
 
     if (!from || !to) {
       throw new ValidationError('Moedas de origem e destino são obrigatórias');
