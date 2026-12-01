@@ -1,3 +1,5 @@
+const { ExternalServiceError } = require('../errors/AppError');
+
 const axios = require('axios');
 
 class ExchangeRateService {
@@ -32,10 +34,7 @@ class ExchangeRateService {
         return { rate: fallbackRate, source: 'fallback-cache' };
       }
 
-      throw new Error(
-        `Não foi possível obter taxa de câmbio de ${from} para ${to}. ` +
-        'API externa indisponível e sem taxa de fallback cadastrada.'
-      );
+      throw new ExternalServiceError (`Não foi possível obter taxa de câmbio de ${from} para ${to}. ` + 'API externa indisponível e sem taxa de fallback cadastrada.')
     }
   }
 

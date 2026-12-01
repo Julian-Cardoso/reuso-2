@@ -1,3 +1,5 @@
+const { ValidationError } = require("../errors/AppError");
+
 class ConverterService {
   constructor({ exchangeRateService } = {}) {
     this.exchangeRateService = exchangeRateService;
@@ -16,11 +18,11 @@ class ConverterService {
     const numAmount = parseFloat(amount);
 
     if (!from || !to) {
-      throw new Error('Moedas de origem e destino são obrigatórias');
+      throw new ValidationError('Moedas de origem e destino são obrigatórias');
     }
 
     if (isNaN(numAmount) || numAmount < 0) {
-      throw new Error('Valor inválido para conversão');
+      throw new ValidationError('Valor inválido para conversão');
     }
 
     const { rate, source } = await this.exchangeRateService.getRate(from, to);
