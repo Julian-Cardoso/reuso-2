@@ -1,5 +1,7 @@
 const { ValidationError } = require("../errors/AppError");
 
+const CURRENCY_CODE_PATTERN = /^[A-Z]{3}$/;
+
 class ConverterService {
   constructor({ exchangeRateService } = {}) {
     this.exchangeRateService = exchangeRateService;
@@ -19,6 +21,10 @@ class ConverterService {
 
     if (!from || !to) {
       throw new ValidationError('Moedas de origem e destino são obrigatórias');
+    }
+
+    if (!CURRENCY_CODE_PATTERN.test(from) || !CURRENCY_CODE_PATTERN.test(to)) {
+      throw new ValidationError('Código de moeda inválido. Use 3 letras (ex: USD)');
     }
 
     if (isNaN(numAmount) || numAmount < 0) {
