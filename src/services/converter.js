@@ -19,12 +19,12 @@ class ConverterService {
     to = (to || '').toUpperCase();
     const numAmount = Number(amount);
 
-    if(!Number.isFinite(numAmount) || numAmount === "") {
+    if(!Number.isFinite(numAmount) || numAmount === '') {
       throw new ValidationError('O valor precisa ser finito e diferente de vazio');
     }
 
-    if(numAmount > 100000) {
-      throw new ValidationError('O valor precisa ser menor ou igual a 100000');
+    if(numAmount > 100000 || numAmount < 1) {
+      throw new ValidationError('O valor precisa ser menor ou igual a 100000 e maior igual a 1');
     }
 
     if (!from || !to) {
@@ -33,10 +33,6 @@ class ConverterService {
 
     if (!CURRENCY_CODE_PATTERN.test(from) || !CURRENCY_CODE_PATTERN.test(to)) {
       throw new ValidationError('Código de moeda inválido. Use 3 letras (ex: USD)');
-    }
-
-    if (isNaN(numAmount) || numAmount < 0) {
-      throw new ValidationError('Valor inválido para conversão');
     }
 
     const { rate, source } = await this.exchangeRateService.getRate(from, to);
