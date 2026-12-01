@@ -49,7 +49,7 @@ describe('API de Conversão de Moeda (integração)', () => {
 
     expect(res.statusCode).toBe(400);
     expect(res.body.success).toBe(false);
-    expect(res.body.error.code).toBe('BAD_REQUEST');
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 
   test('GET /convert deve retornar 400 quando valor é inválido', async () => {
@@ -58,7 +58,7 @@ describe('API de Conversão de Moeda (integração)', () => {
 
     expect(res.statusCode).toBe(400);
     expect(res.body.success).toBe(false);
-    expect(res.body.error.code).toBe('BAD_REQUEST');
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
 
   test('GET /rates deve retornar taxas de fallback', async () => {
