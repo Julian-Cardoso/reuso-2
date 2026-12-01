@@ -29,7 +29,7 @@ describe('API de Conversão de Moeda (integração)', () => {
     expect(res.body.data.to).toBe('BRL');
     expect(res.body.data.amount).toBe(100);
     expect(res.body.data.source).toBe('fallback-cache');
-    expect(res.body.data.convertedAmount).toBeCloseTo(100 * (1 / 5.80), 2);
+    expect(res.body.data.convertedAmount).toBeCloseTo(100 * (5.80 / 1), 2);
     expect(res.body.data.timestamp).toBeDefined();
   });
 
