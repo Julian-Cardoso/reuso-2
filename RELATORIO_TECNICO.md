@@ -4,8 +4,8 @@
 **Instituição:** Universidade Federal do Ceará – Campus Quixadá  
 **Professor:** Francisco Victor da Silva Pinheiro  
 **Trabalho:** Trabalho 2 – Desenvolvimento de Serviço Reutilizável  
-**Aluno:** Julian  
-**Data:** 27/11/2026
+**Aluno:** Julian Cesar Pereira Cardoso (553782) e Daniel Lucas Ulisses Magalhães (554563)
+**Data:** 01/11/2026
 
 ---
 
@@ -31,6 +31,7 @@ O objetivo geral da disciplina é permitir que os alunos experimentem, na práti
 Ao encapsular essa funcionalidade em um serviço independente, exposto por uma API REST documentada, tornamos possível que múltiplas aplicações consumam a mesma lógica de conversão sem precisar reimplementá-la, cumprindo assim o princípio central do reuso de software: **construir uma vez, reutilizar em muitos contextos**.
 
 Além disso, o atendimento aos requisitos técnicos do trabalho inclui:
+
 - Exposição de uma API REST documentada (requisito item 1.a.ii);
 - Aplicação de pelo menos um padrão arquitetural de resiliência (requisito item 1.a.iii), neste caso o padrão **Retry com Backoff Exponencial** combinado com **Fallback**;
 - Código-fonte versionado em repositório GitHub com README documentando a execução;
@@ -48,17 +49,19 @@ O **Currency Conversion Service** é um microserviço que recebe uma requisiçã
 O serviço expõe o endpoint `GET /convert` que aceita os seguintes parâmetros de query string:
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
-|-----------|------|-------------|-----------|
-| `from` | string | Sim | Moeda de origem (ex: `USD`) |
-| `to` | string | Sim | Moeda de destino (ex: `BRL`) |
+| ----------- | ------ | ------------- | ----------- |
+| `from` | string | Sim | Moeda de origem, 3 letras (ex: `USD`) |
+| `to` | string | Sim | Moeda de destino, 3 letras (ex: `BRL`) |
 | `amount` | number | Sim | Valor a ser convertido (ex: `100`) |
 
 **Exemplo de requisição:**
+
 ```http
 GET /convert?from=USD&to=BRL&amount=100
 ```
 
 **Exemplo de resposta:**
+
 ```json
 {
   "success": true,
@@ -75,6 +78,7 @@ GET /convert?from=USD&to=BRL&amount=100
 ```
 
 O campo `source` indica a origem da taxa utilizada:
+
 - `external-api`: taxa obtida da API externa de câmbio;
 - `fallback-cache`: taxa obtida do cache estático local (usado quando a API externa está indisponível);
 - `identity`: moedas iguais, taxa = 1 (sem necessidade de consulta externa).
@@ -87,7 +91,7 @@ O campo `source` indica a origem da taxa utilizada:
 
 ### Tratamento de erros
 
-O serviço adota respostas padronizadas em formato JSON. Erros de validação (parâmetros ausentes ou inválidos) retornam HTTP 400; falhas na obtenção da taxa de câmbio retornam HTTP 502; erros inesperados retornam HTTP 500.
+O serviço adota respostas de erro padronizadas em JSON ({ success: false, error: { code, message } }). Os erros são representados por uma hierarquia de classes que herdam de AppError, cada uma com status HTTP e código estável: VALIDATION_ERROR (400), EXTERNAL_SERVICE_UNAVAILABLE (502) e INTERNAL_SERVER_ERROR (500). O consumidor da API deve tratar o code, e não o texto da mensagem.
 
 ---
 
@@ -106,18 +110,20 @@ Camada de Apresentação (Routes)  →  Camada de Serviço (Services)  →  Cama
 - **Config (`src/config/env.js`)**: centraliza a leitura das variáveis de ambiente (porta, URL da API externa, taxas de fallback, moeda base).
 - **Middlewares (`src/middlewares/errorHandler.js`)**: tratamento centralizado de erros, padronizando o formato das respostas de erro para toda a API.
 - **Entrypoint (`src/index.js`)**: configura o Express, registra middlewares e rotas, e inicia o servidor HTTP.
+- **Errors (`src/errors/AppError.js`)**: hierarquia de erros com status HTTP e código estável.
+- **Documentação (`docs/openapi.yaml`)** especificação OpenAPI 3, servida em /docs via Swagger UI.
 
 ### Tecnologias utilizadas
 
 | Camada | Tecnologia | Versão | Justificativa |
-|--------|------------|--------|---------------|
+| -------- | ------------ | -------- | --------------- |
 | Runtime | Node.js | 18+ | Plataforma leve, amplamente adotada, excelente ecossistema para APIs REST |
 | Framework Web | Express | 4.18 | Minimalista, rápido de configurar, grande comunidade |
 | Cliente HTTP | Axios | 1.6 | Requisições HTTP com suporte a timeout e interceptadores |
 | Variáveis de Ambiente | dotenv | 16.3 | Separação de configuração e código, facilitando deploy em diferentes ambientes |
 | Testes | Jest | 29.7 | Framework de testes robusto, mocks nativos, execução rápida |
 | Testes de Integração | Supertest | 6.3 | Testes de endpoints HTTP sem necessidade de servidor real rodando |
-| Documentação | README.md | — | Documentação de execução e uso do serviço |
+| Documentação | OpenAPI 3 + swagger-ui-express + yamljs + README.md | - | Documentação de execução e uso do serviço |
 
 ### Diagrama de fluxo de conversão
 
@@ -145,7 +151,7 @@ GET /convert?from=USD&to=BRL&amount=100
      │
      ├─► API externa (axios, timeout 5s)
      │     └─► Sucesso → retorna taxa
-     │     └─► Falha → retry (1s, 2s, 4s)
+     │     └─► Falha → retry (1s, 2s)
      │           └─► Todas falharam → Fallback (cache estático)
      │
      ▼
@@ -169,6 +175,7 @@ Também em `src/services/exchangeRate.js`. Se todas as tentativas de retry na AP
 ### 4.3 Separação de Camadas (Controller/Service/Config)
 
 A divisão entre rotas, serviços e configuração permite que cada camada tenha uma responsabilidade única. Isso facilita:
+
 - A manutenção (alterar a lógica de conversão não afeta as rotas);
 - A testabilidade (serviços podem ser testados isoladamente com mocks);
 - A reutilização (a lógica de serviço pode ser reaproveitada em outros contextos sem o overhead do Express).
@@ -185,6 +192,13 @@ Os serviços são instanciados com suas dependências passadas via construtor (e
 
 Todas as configurações variáveis (porta, URL da API, taxas de fallback, moeda base) são lidas de variáveis de ambiente (arquivo `.env`), conforme o requisito de variabilidade do trabalho. Isso permite configurar o serviço para diferentes ambientes (desenvolvimento, homologação, produção) sem alterar código-fonte.
 
+### 4.7 Hieraquia de erros
+
+`AppError` é a classe base e `ValidationError` e `ExternalServiceError` a especializam, fixando status HTTP e código. O `errorHandler` trata qualquer `AppError` de forma uniforme, sem conhecer os tipos concretos (polimorfismo). Para suportar um novo tipo de erro, basta criar uma subclasse, sem alterar o handler (princípio aberto/fechado).
+
+### 4.8 Contrato da API documentação (OpenAPI)
+
+A API é descrita em `docs/openapi.yaml` e exposta em `/docs` (Swagger UI). O contrato permite que outros sistemas entendam e testem o serviço sem ler o código, e que clientes sejam gerados automaticamente
 ---
 
 ## 5. Demonstração da Reutilização
@@ -250,10 +264,12 @@ O desenvolvimento do **Currency Conversion Service** permitiu colocar em prátic
 - **Reusabilidade**: o serviço pode ser integrado em qualquer aplicação que necessite de conversão de moeda.
 - **Baixo acoplamento**: mudanças na lógica de conversão não impactam clientes do serviço.
 - **Disponibilidade**: o padrão de resiliência evita que falhas externas derrubem o serviço.
-- **Testabilidade**: 16 testes automatizados cobrem unitários e integração, garantindo robustez.
+- **Testabilidade**: 19 testes automatizados cobrem unitários e integração, garantindo robustez.
 - **Configurabilidade**: variáveis de ambiente permitem adaptação a diferentes contextos sem alteração de código.
 
 Em suma, o microserviço atende a todos os requisitos do Trabalho 2: funcionalidade genérica, API REST documentada, padrão de resiliência aplicado, código em repositório com README, testes automatizados e relatório técnico. A solução está pronta para ser apresentada e utilizada como base de reuso em outros sistemas.
+
+- **Um aprendizado que fica:** testes também podem estar errados. Durante a revisão encontramos um bug na taxa de fallback: o cálculo estava invertido (100 USD resultavam em ~17,24 BRL em vez de 580). Os testes originais tinham sido escritos com o valor errado, então passavam. Corrigimos o cálculo e os testes, e isso reforçou a importância de validar regras de domínio contra valores esperados reais.
 
 ---
 
@@ -263,8 +279,9 @@ Em suma, o microserviço atende a todos os requisitos do Trabalho 2: funcionalid
 2. Fielding, R. T. Architectural Styles and the Design of Network-based Software Architectures. 2000. (REST)
 3. Newman, S. Building Microservices. O'Reilly Media, 2015.
 4. Release It! Design and Deploy Production-Ready Software. Michael T. Nygard. (Padrões de resiliência: Circuit Breaker, Retry, Fallback)
-5. Documentação oficial do Node.js: https://nodejs.org/
-6. Documentação oficial do Express: https://expressjs.com/
+5. Documentação oficial do Node.js: <https://nodejs.org/>
+6. Documentação oficial do Express: <https://expressjs.com/>
+7. OpenAPI Initiative. OpenAPI Specification v3.0.3. <https://spec.openapis.org/oas/v3.0.3>
 
 ---
 
@@ -273,12 +290,14 @@ Em suma, o microserviço atende a todos os requisitos do Trabalho 2: funcionalid
 ### A.1 Conversão bem-sucedida (API externa)
 
 **Requisição:**
+
 ```http
 GET /convert?from=USD&to=BRL&amount=100 HTTP/1.1
 Host: localhost:3000
 ```
 
 **Resposta:**
+
 ```json
 {
   "success": true,
@@ -297,12 +316,14 @@ Host: localhost:3000
 ### A.2 Conversão usando fallback (API externa indisponível)
 
 **Requisição:**
+
 ```http
 GET /convert?from=EUR&to=BRL&amount=50 HTTP/1.1
 Host: localhost:3000
 ```
 
 **Resposta (fonte fallback-cache):**
+
 ```json
 {
   "success": true,
@@ -321,12 +342,14 @@ Host: localhost:3000
 ### A.3 Moedas iguais (taxa de identidade)
 
 **Requisição:**
+
 ```http
 GET /convert?from=BRL&to=BRL&amount=250 HTTP/1.1
 Host: localhost:3000
 ```
 
 **Resposta:**
+
 ```json
 {
   "success": true,
@@ -345,17 +368,19 @@ Host: localhost:3000
 ### A.4 Erro de validação (parâmetro faltando)
 
 **Requisição:**
+
 ```http
 GET /convert?to=BRL&amount=100 HTTP/1.1
 Host: localhost:3000
 ```
 
 **Resposta (HTTP 400):**
+
 ```json
 {
   "success": false,
   "error": {
-    "code": "BAD_REQUEST",
+    "code": "VALIDATION_ERROR",
     "message": "Moedas de origem e destino são obrigatórias"
   }
 }
@@ -364,12 +389,14 @@ Host: localhost:3000
 ### A.5 Health check
 
 **Requisição:**
+
 ```http
 GET /health HTTP/1.1
 Host: localhost:3000
 ```
 
 **Resposta:**
+
 ```json
 {
   "success": true,
