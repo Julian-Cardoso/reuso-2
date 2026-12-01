@@ -1,5 +1,7 @@
 const { ValidationError } = require("../errors/AppError");
 
+const CURRENCY_CODE_PATTERN = /^[A-Z]{3}$/;
+
 class ConverterService {
   constructor({ exchangeRateService } = {}) {
     this.exchangeRateService = exchangeRateService;
@@ -15,14 +17,22 @@ class ConverterService {
   async convert(from, to, amount) {
     from = (from || '').toUpperCase();
     to = (to || '').toUpperCase();
-    const numAmount = parseFloat(amount);
+    const numAmount = Number(amount);
+
+    if(!Number.isFinite(numAmount) || numAmount === '') {
+      throw new ValidationError('O valor precisa ser finito e diferente de vazio');
+    }
+
+    if(numAmount > 100000 || numAmount < 1) {
+      throw new ValidationError('O valor precisa ser menor ou igual a 100000 e maior igual a 1');
+    }
 
     if (!from || !to) {
       throw new ValidationError('Moedas de origem e destino são obrigatórias');
     }
 
-    if (isNaN(numAmount) || numAmount < 0) {
-      throw new ValidationError('Valor inválido para conversão');
+    if (!CURRENCY_CODE_PATTERN.test(from) || !CURRENCY_CODE_PATTERN.test(to)) {
+      throw new ValidationError('Código de moeda inválido. Use 3 letras (ex: USD)');
     }
 
     const { rate, source } = await this.exchangeRateService.getRate(from, to);

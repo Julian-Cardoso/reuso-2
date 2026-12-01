@@ -52,15 +52,15 @@ describe('ConverterService', () => {
     );
   });
 
-  test('deve lançar erro quando valor é inválido', async () => {
-    await expect(converter.convert('USD', 'BRL', 'abc')).rejects.toThrow(
-      'Valor inválido para conversão'
-    );
-
-    await expect(converter.convert('USD', 'BRL', -10)).rejects.toThrow(
-      'Valor inválido para conversão'
-    );
-  });
+  // ! teste substituído por um mais robusto
+  // test('deve lançar erro quando valor é inválido', async () => {
+  //   await expect(converter.convert('USD', 'BRL', 'abc')).rejects.toThrow(
+  //     'Valor inválido para conversão'
+  //   );
+  //   await expect(converter.convert('USD', 'BRL', -10)).rejects.toThrow(
+  //     'Valor inválido para conversão'
+  //   );
+  // });
 
   test('deve arredondar o resultado para 2 casas decimais', async () => {
     mockExchangeRateService.getRate.mockResolvedValue({ rate: 3.3333, source: 'fallback-cache' });
@@ -69,4 +69,30 @@ describe('ConverterService', () => {
 
     expect(result.convertedAmount).toBe(33.33);
   });
+
+  test('deve rejeitar código de moeda fora do padrão de 3 letras', async () => {
+    await expect(converter.convert('US', 'BRL', 100)).rejects.toThrow('Código de moeda inválido');
+    await expect(converter.convert('USD', 'DOLAR', 100)).rejects.toThrow('Código de moeda inválido');
+  });
+
+  test('deve aceitar moedas em minúsculas', async () => {
+    mockExchangeRateService.getRate.mockResolvedValue({ rate: 5, source: 'external-api' });
+
+    const result = await converter.convert('usd', 'brl', 10);
+
+    expect(result.from).toBe('USD');
+    expect(result.to).toBe('BRL');
+  });
+
+  test('deve rejeitar valores infinitos ou vazios', async () => {
+    await expect(converter.convert('USD', 'BRL', Infinity)).rejects.toThrow('O valor precisa ser finito e diferente de vazio');
+    await expect(converter.convert('USD', 'BRL', NaN)).rejects.toThrow('O valor precisa ser finito e diferente de vazio');
+    await expect(converter.convert('USD', 'BRL', )).rejects.toThrow('O valor precisa ser finito e diferente de vazio');
+    await expect(converter.convert('USD', 'BRL', 'abc')).rejects.toThrow('O valor precisa ser finito e diferente de vazio');
+  });
+
+  test('deve rejeitar número maior que 1000000', async () => {
+    await expect(converter.convert('USD', 'BRL', 100000000)).rejects.toThrow('O valor precisa ser menor ou igual a 100000');
+    await expect(converter.convert('USD', 'BRL', -10)).rejects.toThrow('O valor precisa ser menor ou igual a 100000');
+  })
 });

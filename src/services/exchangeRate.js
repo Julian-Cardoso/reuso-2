@@ -95,7 +95,7 @@ class ExchangeRateService {
 
     // Conversão direta disponível no cache
     if (rates[from] && rates[to]) {
-      return rates[to] / rates[from];
+      return rates[from] / rates[to]; //fix: taxas = valor de 1 unidade na moeda base
     }
 
     return null;

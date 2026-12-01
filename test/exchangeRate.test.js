@@ -25,7 +25,7 @@ describe('ExchangeRateService', () => {
     const result = await service.getRate('USD', 'BRL');
 
     expect(result.source).toBe('fallback-cache');
-    expect(result.rate).toBeCloseTo(1 / 5.80, 4);
+    expect(result.rate).toBeCloseTo(5.80 / 1, 4);
   });
 
   test('deve lançar erro quando não há taxa nem fallback', async () => {
@@ -49,6 +49,6 @@ describe('ExchangeRateService', () => {
     const result = await service.getRate('EUR', 'USD');
 
     expect(result.source).toBe('fallback-cache');
-    expect(result.rate).toBeCloseTo(5.80 / 6.30, 4);
+    expect(result.rate).toBeCloseTo(6.30 / 5.80, 4);
   });
 });
