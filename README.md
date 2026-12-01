@@ -42,7 +42,7 @@ O serviço expõe uma API REST documentada, permite converter valores entre moed
 O serviço implementa **Retry com Backoff Exponencial** combinado com **Fallback**:
 
 1. **Tentativa na API externa**: Ao receber uma requisição de conversão, o serviço tenta consultar uma API externa de taxas de câmbio (ex: `exchangerate.host`).
-2. **Retry com backoff exponencial**: Se a chamada externa falhar, o serviço retry automaticamente até 3 vezes, com esperas crescentes entre tentativas (1s → 2s → 4s).
+2. **Retry com backoff exponencial**: Se a chamada externa falhar, o serviço retry automaticamente até 3 vezes, com esperas crescentes entre tentativas (1s → 2s).
 3. **Fallback (cache estático)**: Se todas as tentativas externas falharem, o serviço usa taxas armazenadas localmente (variável de ambiente `FALLBACK_RATES`) para não deixar o cliente sem resposta.
 4. **Taxa de identidade**: Se a moeda de origem for igual à de destino, a taxa é 1 sem consulta externa.
 
