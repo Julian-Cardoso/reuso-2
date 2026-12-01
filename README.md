@@ -16,6 +16,7 @@ O serviço expõe uma API REST documentada, permite converter valores entre moed
 - [Instalação e Execução](#instalação-e-execução)
 - [Variáveis de Ambiente](#variáveis-de-ambiente)
 - [Documentação da API](#documentação-da-api)
+- [Padronização de Erros](#padronização-de-erros)
 - [Exemplos de Uso / Integração](#exemplos-de-uso--integração)
 - [Testes Automatizados](#testes-automatizados)
 - [Padrões de Reuso Aplicados](#padrões-de-reuso-aplicados)
@@ -27,11 +28,12 @@ O serviço expõe uma API REST documentada, permite converter valores entre moed
 ## Funcionalidades
 
 | Endpoint | Método | Descrição |
-|----------|--------|-----------|
+| ---------- | -------- | ----------- |
 | `GET /convert?from=USD&to=BRL&amount=100` | GET | Converte um valor entre moedas |
 | `GET /rates` | GET | Lista taxas de fallback (cache estático) disponíveis |
 | `GET /health` | GET | Health check do serviço |
 | `GET /` | GET | Informações gerais e lista de endpoints |
+| `GET /docs` | GET | Documentação interativa (Swagger UI) |
 
 ---
 
@@ -51,13 +53,14 @@ Isso garante **alta disponibilidade** e **reuso seguro** em outros sistemas, mes
 ## Stack Tecnológica
 
 | Camada | Tecnologia |
-|--------|------------|
+| -------- | ------------ |
 | Runtime | Node.js (v18+) |
 | Framework Web | Express |
 | Cliente HTTP | Axios |
 | Variáveis de Ambiente | dotenv |
 | Testes | Jest + Supertest |
-| Documentação | README (este arquivo) |
+| Documentação da API | OpenAPI 3 (`docs/openapi.yaml`) + Swagger UI (`swagger-ui-express`, `yamljs`) |
+| Documentação geral | README (este arquivo) |
 
 ---
 
@@ -65,22 +68,26 @@ Isso garante **alta disponibilidade** e **reuso seguro** em outros sistemas, mes
 
 ```
 src/
-├── index.js                 # Entrypoint (Express)
+├── index.js                 # Entrypoint (Express + Swagger UI)
 ├── config/
 │   └── env.js               # Variáveis de ambiente
+├── errors/
+│   └── AppError.js          # Hierarquia de erros (status HTTP + code)
 ├── routes/
 │   └── conversion.js        # Rotas da API REST
 ├── services/
 │   ├── exchangeRate.js      # Taxa de câmbio (Retry + Fallback)
-│   └── converter.js         # Lógica de conversão
+│   └── converter.js         # Lógica de conversão e validações
 └── middlewares/
     └── errorHandler.js      # Tratamento centralizado de erros
+docs/
+└── openapi.yaml             # Especificação OpenAPI 3
 test/
-├── converter.test.js        # Testes unitários do conversor
-├── exchangeRate.test.js     # Testes unitários do serviço de taxa
-└── integration.test.js      # Testes de integração (supertest)
+├── converter.test.js
+├── exchangeRate.test.js
+└── integration.test.js
 frontend/
-└── index.html               # Front-end simples para testar a API
+└── index.html
 .env.example                 # Exemplo de variáveis de ambiente
 .gitignore
 package.json
@@ -103,7 +110,10 @@ RELATORIO_TECNICO.pdf
 ### 1. Clone o repositório
 
 ```bash
-git clone https://github.com/SEU_USUARIO/currency-conversion-service.git
+git clone https://github.com/Julian-Cardoso/reuso-2.git
+cd reuso-2
+
+A documentação interativa (Swagger) fica em **http://localhost:3000/docs**
 ```
 
 ### 2. Instale as dependências
@@ -141,14 +151,14 @@ npm start
 npm run dev
 ```
 
-O serviço estará disponível em: **http://localhost:3000**
+O serviço estará disponível em: **<http://localhost:3000>**
 
 ---
 
 ## ⚙️ Variáveis de Ambiente
 
 | Variável | Descrição | Padrão |
-|----------|-----------|--------|
+| ---------- | ----------- | -------- |
 | `PORT` | Porta na qual o serviço escuta | `3000` |
 | `EXCHANGE_API_URL` | URL da API externa de taxas de câmbio | `https://api.exchangerate.host/latest` |
 | `FALLBACK_RATES` | Taxas estáticas de fallback em JSON | `{"USD":5.80,...}` |
@@ -165,9 +175,9 @@ Converte um valor entre moedas.
 **Query Params:**
 
 | Parâmetro | Tipo | Obrigatório | Descrição |
-|-----------|------|-------------|-----------|
-| `from` | string | Sim | Moeda de origem (ex: `USD`) |
-| `to` | string | Sim | Moeda de destino (ex: `BRL`) |
+| ----------- | ------ | ------------- | ----------- |
+| `from` | string | Sim | Moeda de origem, 3 letras (ex: `USD`) |
+| `to` | string | Sim | Moeda de destino, 3 letras (ex: `BRL`) |
 | `amount` | number | Sim | Valor a ser convertido (ex: `100`) |
 
 **Exemplo de requisição:**
@@ -194,6 +204,7 @@ GET /convert?from=USD&to=BRL&amount=100
 ```
 
 Campo `source` pode ser:
+
 - `external-api`: taxa obtida da API externa
 - `fallback-cache`: taxa obtida do cache estático (fallback)
 - `identity`: moedas iguais, taxa = 1
@@ -204,7 +215,7 @@ Campo `source` pode ser:
 {
   "success": false,
   "error": {
-    "code": "BAD_REQUEST",
+    "code": "VALIDATION_ERROR",
     "message": "Moedas de origem e destino são obrigatórias"
   }
 }
@@ -217,8 +228,37 @@ Retorna as taxas de fallback (cache estático) e a moeda base configurada.
 ### GET /health
 
 Retorna o status do serviço (útil para load balancers e monitoramento).
+A especificação completa está em docs/openapi.yaml e pode ser explorada em /docs.
 
 ---
+
+## Padronização de Erros
+
+Todo erro da API segue o mesmo formato. Quem consome o serviço deve tratar o campo `code`
+(estável), e não o texto de `message`.
+
+```json
+{
+  "success": false,
+  "error": { "code": "VALIDATION_ERROR", "message": "Valor inválido para conversão" }
+}
+```
+
+| HTTP | `code` | Quando acontece |
+| ------ | -------- | ----------------- |
+| 400 | `VALIDATION_ERROR` | Parâmetro ausente ou inválido |
+| 502 | `EXTERNAL_SERVICE_UNAVAILABLE` | API externa indisponível e sem taxa de fallback para o par |
+| 500 | `INTERNAL_SERVER_ERROR` | Erro inesperado (detalhes internos não são expostos) |
+
+Internamente, cada erro é uma classe que herda de `AppError` (`src/errors/AppError.js`) e carrega
+`statusCode` e `code`. O `errorHandler` só lê esses campos. Para criar um erro novo, basta herdar de `AppError`.
+
+### Regras de validação da conversão
+
+- `from` e `to` são obrigatórios e devem ter exatamente 3 letras (ex: `USD`). Minúsculas são aceitas.
+- `amount` deve ser numérico e não negativo.
+- As taxas de fallback são o valor de 1 unidade da moeda na moeda base: com `USD=5.80` e `BRL=1.00`,
+  1 USD = 5.80 BRL, e a taxa de A para B é `valor(A) / valor(B)`.
 
 ## Exemplos de Uso / Integração
 
@@ -289,13 +329,16 @@ npm run test:ci
 - Arredondamento para 2 casas decimais
 - Endpoints `/health`, `/rates` e `/convert`
 - Códigos de erro HTTP (400, 502)
+- Taxa de fallback na direção correta (1 USD = 5.80 BRL)
+- Validação do código de moeda (3 letras)
+- Validação do valor a ser convertido
 
 ---
 
 ## Padrões de Reuso Aplicados
 
 | Padrão | Onde é aplicado | Benefício |
-|--------|----------------|-----------|
+| -------- | ---------------- | ----------- |
 | **Retry com Backoff Exponencial** | `src/services/exchangeRate.js` | Resiliência contra falhas transitórias da API externa |
 | **Fallback / Cache estático** | `src/services/exchangeRate.js` | Serviço continua operando mesmo sem acesso externo |
 | **Separação de camadas** (Controller/Service/Config) | `src/routes/`, `src/services/`, `src/config/` | Baixo acoplamento, fácil manutenção e teste |
@@ -303,6 +346,8 @@ npm run test:ci
 | **Tratamento centralizado de erros** | `src/middlewares/errorHandler.js` | Respostas padronizadas e previsíveis |
 | **Variáveis de ambiente externas** | `src/config/env.js` + `.env` | Configurável sem alterar código (variabilidade) |
 | **Injeção simples de dependência** | `src/routes/conversion.js` | Fácil de substituir por mocks em testes |
+| **Hierarquia de erros com código estável** | `src/errors/AppError.js` | Consumidor trata o `code`; novos erros por herança (extensibilidade) |
+| **Contrato de API documentado (OpenAPI)** | `docs/openapi.yaml`, `/docs` | Integração simples por quem consome o serviço |
 
 ---
 
@@ -334,8 +379,6 @@ function PriceDisplay({ usdAmount }) {
 
 O serviço pode ser implantado em qualquer ambiente que suporte Node.js (Docker, Heroku, Railway, VPS, etc.) e consumido por múltiplas aplicações, cumprindo o princípio de **reuso de software**.
 
-
- 
 **Desenvolvido por:** Julian e Daniel
 **Disciplina:** Reuso de Software  
 **Instituição:** Universidade Federal do Ceará – Campus Quixadá  
