@@ -69,4 +69,9 @@ describe('ConverterService', () => {
 
     expect(result.convertedAmount).toBe(33.33);
   });
+
+  test('deve rejeitar código de moeda fora do padrão de 3 letras', async () => {
+    await expect(converter.convert('US', 'BRL', 100)).rejects.toThrow('Código de moeda inválido');
+    await expect(converter.convert('USD', 'DOLAR', 100)).rejects.toThrow('Código de moeda inválido');
+  });
 });
